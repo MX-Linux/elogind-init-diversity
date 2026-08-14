@@ -1,3 +1,9 @@
+elogind (255.17-1debian6~mx25u3) mx; urgency=medium
+
+  * init-diversity forky update
+
+ -- Dolphin Oracle <dolphinoracle@gmail.com>  Thu, 13 Aug 2026 19:59:54 -0500
+
 elogind (255.17-1debian6) unstable; urgency=medium
 
   * Cherry pick upstream patch to filter aliased errnos.
