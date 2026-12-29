@@ -1,8 +1,25 @@
-elogind (255.17-1debian6~mx25u3) mx; urgency=medium
+elogind (255.17-1debian8.1~mx27) mx; urgency=medium
 
-  * init-diversity forky update
+  * forky update of init-diversity packaging
 
- -- Dolphin Oracle <dolphinoracle@gmail.com>  Thu, 13 Aug 2026 19:59:54 -0500
+ -- Dolphin Oracle <dolphinoracle@gmail.com>  Tue, 29 Dec 2026 15:30:36 -0500
+
+elogind (255.17-1debian8) unstable; urgency=medium
+
+  * Add patch to fix FTBFS with recent python3-lxml. (Closes: #1149417)
+
+ -- Mark Hindley <leepen@debian.org>  Wed, 30 Sep 2026 11:00:01 +0100
+
+elogind (255.17-1debian7) unstable; urgency=medium
+
+  * d/p/Use-libsystemd0-compatible-cgroups-layout.patch: elogind doesn't
+    support session_units so:-
+    - drop changes in logind-core.c manager_get_session_by_pidref():
+      (Closes: #1146047)
+    - drop changes in logind.h.
+    - cleanup metainformation.
+
+ -- Mark Hindley <leepen@debian.org>  Mon, 31 Aug 2026 10:57:50 +0100
 
 elogind (255.17-1debian6) unstable; urgency=medium
 

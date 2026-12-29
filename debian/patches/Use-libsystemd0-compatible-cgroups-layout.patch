@@ -2,12 +2,6 @@ From: Mark Hindley <mark@hindley.org.uk>
 Date: Wed, 1 Nov 2023 20:04:48 +0000
 Subject: Use libsystemd0 compatible cgroups layout.
 
-Fixes:
-
-../meson_options.txt:272: WARNING: Newline character in a string detected, use ''' (three single quotes) for multiline strings instead.
-This will become a hard error in a future Meson release.
-option('libsystemd-compat-cgroups', type : 'boolean', description : 'Use a libsystemd
-                                                                    ^
 ---
  meson.build                |  1 +
  meson_options.txt          |  1 +
@@ -15,10 +9,8 @@ option('libsystemd-compat-cgroups', type : 'boolean', description : 'Use a libsy
  src/basic/cgroup-util.h    | 24 ++++++++++-------
  src/basic/unit-name.c      |  4 +--
  src/basic/unit-name.h      |  4 +--
- src/login/logind-core.c    | 19 ++++++-------
  src/login/logind-session.c | 20 +++++++++++---
- src/login/logind.h         |  4 +--
- 9 files changed, 85 insertions(+), 58 deletions(-)
+ 7 files changed, 73 insertions(+), 47 deletions(-)
 
 diff --git a/meson.build b/meson.build
 index 4fa7bbd..f63942b 100644
@@ -404,54 +396,6 @@ index 80c3282..40bc721 100644
  
  int unit_name_build(const char *prefix, const char *instance, const char *suffix, char **ret);
  int unit_name_build_from_type(const char *prefix, const char *instance, UnitType, char **ret);
-diff --git a/src/login/logind-core.c b/src/login/logind-core.c
-index 7807a49..63d2112 100644
---- a/src/login/logind-core.c
-+++ b/src/login/logind-core.c
-@@ -372,11 +372,11 @@ int manager_process_button_device(Manager *m, sd_device *d) {
- }
- 
- int manager_get_session_by_pidref(Manager *m, const PidRef *pid, Session **ret) {
--#if 0 /// elogind does not support systemd units, but its own session system
-+#if LIBSYSTEMD_COMPATIBLE_CGROUPS /// elogind does not support systemd units, but its own session system
-         _cleanup_free_ char *unit = NULL;
--#else // 0
-+#else // LIBSYSTEMD_COMPATIBLE_CGROUPS
-         _cleanup_free_ char *session_name = NULL;
--#endif // 0
-+#endif // LIBSYSTEMD_COMPATIBLE_CGROUPS
-         Session *s;
-         int r;
- 
-@@ -385,13 +385,14 @@ int manager_get_session_by_pidref(Manager *m, const PidRef *pid, Session **ret)
-         if (!pidref_is_set(pid))
-                 return -EINVAL;
- 
-+
-         s = hashmap_get(m->sessions_by_leader, pid);
-         if (s) {
--                r = pidref_verify(pid);
--                if (r < 0)
--                        return r;
--        } else {
--#if 0 /// elogind does not support systemd units, but its own session system
-+               r = pidref_verify(pid);
-+               if (r < 0)
-+                       return r;
-+       } else  {
-+#ifdef LIBSYSTEMD_COMPATIBLE_CGROUPS /// elogind does not support systemd units, but its own session system
-                 r = cg_pidref_get_unit(pid, &unit);
-                 if (r >= 0)
-                         s = hashmap_get(m->session_units, unit);
-@@ -404,7 +405,7 @@ int manager_get_session_by_pidref(Manager *m, const PidRef *pid, Session **ret)
- 
-                 log_debug_elogind("Session Name \"%s\" -> Session \"%s\"",
-                                   strnull(session_name), s && s->id ? s->id : "(null)");
--#endif // 0
-+#endif // LIBSYSTEMD_COMPATIBLE_CGROUPS
-         }
- 
-         if (ret)
 diff --git a/src/login/logind-session.c b/src/login/logind-session.c
 index 4a2cde9..b13ddb4 100644
 --- a/src/login/logind-session.c
@@ -506,19 +450,3 @@ index 4a2cde9..b13ddb4 100644
  
          switch (who) {
  
-diff --git a/src/login/logind.h b/src/login/logind.h
-index 5c4b1f1..8c83bd0 100644
---- a/src/login/logind.h
-+++ b/src/login/logind.h
-@@ -97,9 +97,9 @@ struct Manager {
-         uint64_t session_counter;
-         uint64_t inhibit_counter;
- 
--#if 0 /// elogind does not support session units
-+#ifdef LIBSYSTEMD_COMPATIBLE_CGROUPS /// elogind does not support session units
-         Hashmap *session_units;
--#endif // 0
-+#endif // LIBSYSTEMD_COMPATIBLE_CGROUPS
-         Hashmap *user_units;
- 
-         usec_t inhibit_delay_max;

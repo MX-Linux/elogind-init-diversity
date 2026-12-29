@@ -17,4 +17,4 @@ usr/share/man/man7/elogind.*.7
 usr/share/man/man8/elogind.8
 usr/share/polkit-1/
 usr/share/zsh/
-debian/extra/metainfo/elogind.metainfo.xml usr/share/metainfo
+debian/extra/metainfo/org.debian.elogind.metainfo.xml usr/share/metainfo

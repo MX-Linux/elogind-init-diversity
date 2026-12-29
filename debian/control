@@ -1,6 +1,5 @@
 Source: elogind
 Section: admin
-Priority: optional
 Maintainer: Debian Ecosystem Init Diversity Team <debian-init-diversity@chiark.greenend.org.uk>
 Uploaders: Mark Hindley <leepen@debian.org>,
            Ian Jackson <ijackson@chiark.greenend.org.uk>
